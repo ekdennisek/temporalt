@@ -3,6 +3,7 @@ import { join } from "node:path";
 import sql from "sql-template-tag";
 import { z } from "zod";
 import { many, none, tx } from "../queries";
+import { logger } from "../logger";
 
 const MIGRATIONS_DIR = join(process.cwd(), "db", "migrations");
 const MIGRATION_FILENAME_RE = /^(\d+)-[a-z0-9-]+\.sql$/;
@@ -57,13 +58,13 @@ export async function runMigrations(): Promise<void> {
     const pending = migrations.filter((m) => !appliedIds.has(m.id));
 
     if (pending.length === 0) {
-        console.log("[migrate] All migrations are up to date.");
+        logger.info("All migrations are up to date");
         return;
     }
 
-    console.log(`[migrate] Applying ${pending.length} migration(s)...`);
+    logger.info({ count: pending.length }, "Applying migrations");
     for (const migration of pending) {
-        console.log(`[migrate] → ${migration.filename}`);
+        logger.info({ filename: migration.filename }, "Applying migration");
         const migrationSql = await readFile(migration.fullPath, "utf8");
         await tx(async () => {
             await none(migrationSql);
@@ -73,5 +74,5 @@ export async function runMigrations(): Promise<void> {
             `);
         });
     }
-    console.log("[migrate] Done.");
+    logger.info("All migrations applied");
 }

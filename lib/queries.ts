@@ -2,11 +2,13 @@ import { AsyncLocalStorage } from "async_hooks";
 import { Pool, PoolClient, QueryResultRow, types } from "pg";
 import { Sql } from "sql-template-tag";
 import { ZodType } from "zod";
+import { logger } from "./logger";
 
 type SqlLike = Sql | string;
 
 const asyncLocalStorage = new AsyncLocalStorage<PoolClient>();
 const pool = new Pool();
+pool.on("error", (err) => logger.error({ err }, "pg idle client error"));
 types.setTypeParser(types.builtins.DATE, (value) => value); // DATE -> string
 types.setTypeParser(types.builtins.INT8, (value) => parseInt(value, 10)); // INT8 -> number
 types.setTypeParser(types.builtins.NUMERIC, (value) => parseFloat(value)); // NUMERIC -> number

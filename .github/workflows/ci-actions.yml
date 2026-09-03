@@ -11,10 +11,10 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Login to registry
-              uses: docker/login-action@v3
+              uses: docker/login-action@v4
               with:
                   registry: ${{ secrets.DOCKER_REGISTRY_URL }}
                   username: ${{ secrets.DOCKER_REGISTRY_USER }}
@@ -23,6 +23,8 @@ jobs:
             - name: Build, tag, and push image to registry
               env:
                   REGISTRY: ${{ secrets.DOCKER_REGISTRY_URL }}
+                  IMAGE_NAME: ${{ github.event.repository.name }}
+                  IMAGE_TAG: ${{ github.sha }}
               run: |
-                  docker build -t $REGISTRY/temporalt:latest .
-                  docker push $REGISTRY/temporalt:latest
+                  docker build -t $REGISTRY/$IMAGE_NAME:$IMAGE_TAG .
+                  docker push $REGISTRY/$IMAGE_NAME:$IMAGE_TAG

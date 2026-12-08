@@ -1,7 +1,8 @@
-import { generateCalendar } from "@/lib/utils/generateCalendar";
+import { localeFromAcceptLanguage } from "@/lib/locale";
+import { generateCalendarMonth } from "@/lib/utils/generateCalendar";
 
 export async function GET(
-    _: Request,
+    request: Request,
     { params }: { params: Promise<{ year: string; month: string }> },
 ) {
     const { year: yearRaw, month: monthRaw } = await params;
@@ -11,5 +12,9 @@ export async function GET(
         return Response.json({ error: "Bad request" }, { status: 400 });
     }
 
-    return Response.json(generateCalendar(year, month));
+    const locale = localeFromAcceptLanguage(request.headers.get("accept-language"));
+
+    return Response.json(generateCalendarMonth(year, month, locale), {
+        headers: { "Content-Language": locale, Vary: "Accept-Language" },
+    });
 }

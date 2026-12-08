@@ -15,6 +15,26 @@ type CalendarWeek = {
     days: CalendarDay[];
 };
 
+type CalendarMonth = {
+    year: number;
+    monthNumber: number;
+    monthName: string;
+    weeks: CalendarWeek[];
+};
+
+export function generateCalendarMonth(year: number, month: number, locale: string): CalendarMonth {
+    const monthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(
+        new Date(year, month - 1, 1),
+    );
+
+    return {
+        year,
+        monthNumber: month,
+        monthName,
+        weeks: generateCalendar(year, month),
+    };
+}
+
 export function generateCalendar(
     year: number,
     month: number,
